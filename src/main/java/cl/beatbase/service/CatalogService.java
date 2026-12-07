@@ -1,0 +1,12 @@
+package cl.beatbase.service;
+import cl.beatbase.model.*;import cl.beatbase.repository.*;import cl.beatbase.web.*;import org.springframework.stereotype.Service;import org.springframework.transaction.annotation.Transactional;import java.util.*;import java.time.Instant;
+@Service public class CatalogService {
+ private final ProductRepository products;private final CategoryRepository categories;
+ public CatalogService(ProductRepository p,CategoryRepository c){products=p;categories=c;}
+ @Transactional(readOnly=true) public List<Product> list(){return products.findByActiveTrueOrderByNameAsc();}
+ @Transactional(readOnly=true) public Product get(String id){Product p=products.findById(id).orElseThrow(()->new ApiException(404,"El plan no existe."));Rules.require(p.active,404,"El plan ya no está disponible.");return p;}
+ @Transactional public Product create(Requests.ProductInput input){String id=input.id()==null||input.id().isBlank()?"prod-"+UUID.randomUUID():input.id().trim();Rules.require(!products.existsById(id),409,"El código de plan ya existe.");Product p=new Product();p.id=id;fill(p,input);return products.save(p);}
+ @Transactional public Product update(String id,Requests.ProductInput input){Product p=products.lockById(id).orElseThrow(()->new ApiException(404,"El plan no existe."));Rules.require(p.active,404,"El plan fue retirado.");fill(p,input);p.updatedAt=Instant.now();return products.save(p);}
+ @Transactional public void delete(String id){Product p=products.lockById(id).orElseThrow(()->new ApiException(404,"El plan no existe."));Rules.require(p.active,404,"El plan ya fue retirado.");p.active=false;p.updatedAt=Instant.now();products.save(p);}
+ private void fill(Product p,Requests.ProductInput r){p.name=r.name().trim();p.tier=r.tier()==null?"":r.tier().trim();p.category=categories.findById(r.categoryId()).orElseThrow(()->new ApiException(400,"Selecciona una categoría válida."));p.price=r.price();p.period=r.period();p.requests=r.requests();p.stock=r.stock();p.criticalStock=r.criticalStock()==null?10:r.criticalStock();p.description=r.description()==null?"":r.description().trim();p.image=r.image()==null?"":r.image().trim();if(r.features()!=null)p.features=new ArrayList<>(r.features());if(r.endpoint()!=null){Rules.require(r.endpoint().method!=null&&r.endpoint().method.matches("GET|POST|PUT|PATCH|DELETE")&&r.endpoint().path!=null&&r.endpoint().path.length()<=300&&r.endpoint().sample!=null&&r.endpoint().sample.length()<=2000,400,"Endpoint inválido.");p.endpoint=r.endpoint();}}
+}

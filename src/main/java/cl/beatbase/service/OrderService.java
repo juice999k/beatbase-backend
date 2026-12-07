@@ -1,0 +1,9 @@
+package cl.beatbase.service;
+import cl.beatbase.model.*;import cl.beatbase.repository.*;import cl.beatbase.web.*;import java.util.*;import java.math.BigDecimal;import org.springframework.stereotype.Service;import org.springframework.transaction.annotation.Transactional;
+@Service public class OrderService {
+ private final ProductRepository products;private final OrderRepository orders;
+ public OrderService(ProductRepository p,OrderRepository o){products=p;orders=o;}
+ @Transactional public PurchaseOrder create(Requests.OrderInput r,String userId){TreeMap<String,Integer> quantities=new TreeMap<>();for(var i:r.items())quantities.merge(i.productId(),i.quantity(),Integer::sum);Rules.require(quantities.values().stream().allMatch(q->q<=99),400,"El máximo es de 99 unidades por plan.");PurchaseOrder o=new PurchaseOrder();o.id="ord-"+UUID.randomUUID();o.number="#ORD-"+o.id.substring(4);o.userId=userId;o.apiKey="bb_demo_"+UUID.randomUUID().toString().replace("-","");o.total=BigDecimal.ZERO;o.customer=new PurchaseOrder.Customer();var c=r.customer();o.customer.nombre=c.nombre();o.customer.apellidos=c.apellidos();o.customer.correo=c.correo();o.customer.calle=c.calle();o.customer.depto=c.depto();o.customer.region=c.region();o.customer.comuna=c.comuna();o.customer.indicaciones=c.indicaciones();
+ for(var e:quantities.entrySet()){Product p=products.lockById(e.getKey()).orElseThrow(()->new ApiException(409,"Un plan ya no está disponible."));Rules.require(p.active&&p.stock>=e.getValue(),409,"Cupos insuficientes para "+p.name+".");p.stock-=e.getValue();products.save(p);OrderItem i=new OrderItem();i.order=o;i.productId=p.id;i.name=p.name;i.price=p.price;i.quantity=e.getValue();i.period=p.period;o.items.add(i);o.total=o.total.add(i.price.multiply(BigDecimal.valueOf(i.quantity)));}
+ return orders.save(o);}
+}

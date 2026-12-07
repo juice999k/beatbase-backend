@@ -1,0 +1,20 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: beatbase-fullstack-mysql
+    environment:
+      MYSQL_DATABASE: beatbase
+      MYSQL_USER: beatbase
+      MYSQL_PASSWORD: beatbase_demo_2026
+      MYSQL_ROOT_PASSWORD: root_demo_2026
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - beatbase_fullstack_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_demo_2026"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+volumes:
+  beatbase_fullstack_data:

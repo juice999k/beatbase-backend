@@ -1,0 +1,131 @@
+{
+  "products": [
+    {
+      "id": "starter",
+      "name": "API Básica (Starter)",
+      "tier": "Starter",
+      "categoryId": "cat-subs",
+      "price": 4990,
+      "period": "mes",
+      "requests": 1000,
+      "stock": 500,
+      "description": "Ideal para proyectos personales y prototipos: consulta la discografía de artistas.",
+      "features": [
+        "1.000 requests / mes",
+        "Endpoints de discografía",
+        "Respuestas JSON",
+        "Soporte por correo"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path": "/v1/artists/{id}/discography",
+        "sample": "{ \"artist\": \"The Weeknd\", \"albums\": [ { \"title\": \"After Hours\", \"year\": 2020 } ] }"
+      }
+    },
+    {
+      "id": "pro",
+      "name": "API Premium (Pro)",
+      "tier": "Pro",
+      "categoryId": "cat-subs",
+      "price": 14990,
+      "period": "mes",
+      "requests": 50000,
+      "stock": 120,
+      "description": "Métricas de streaming y metadatos avanzados para productos en producción.",
+      "features": [
+        "50.000 requests / mes",
+        "Métricas de streaming",
+        "Metadatos avanzados",
+        "Colaboraciones y créditos"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path": "/v1/artists/{id}/metrics",
+        "sample": "{ \"artist\": \"Bad Bunny\", \"monthlyListeners\": 80000000, \"topTracks\": [\"...\"] }"
+      }
+    },
+    {
+      "id": "full-access",
+      "name": "API Empresa (Full Access)",
+      "tier": "Full Access",
+      "categoryId": "cat-subs",
+      "price": 49990,
+      "period": "mes",
+      "requests": null,
+      "stock": 8,
+      "description": "Acceso total sin límites de cuota y soporte dedicado para integraciones críticas.",
+      "features": [
+        "Requests ilimitadas",
+        "Todos los endpoints",
+        "Soporte dedicado 24/7",
+        "SLA de disponibilidad"
+      ],
+      "endpoint": {
+        "method": "GET",
+        "path": "/v1/realtime/streams",
+        "sample": "{ \"track\": \"Sicko Mode\", \"artist\": \"Travis Scott\", \"liveStreams\": 1284 }"
+      }
+    },
+    {
+      "id": "addon-10k",
+      "name": "Add-on Extra 10k Requests",
+      "tier": "Add-on",
+      "categoryId": "cat-addons",
+      "price": 2990,
+      "period": "único",
+      "requests": 10000,
+      "stock": 1000,
+      "description": "Bolsa de recarga: suma 10.000 llamadas a tu cuota cuando lo necesites.",
+      "features": [
+        "+10.000 requests",
+        "Se suma a tu plan activo",
+        "Sin fecha de vencimiento",
+        "Compra única"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path": "/v1/account/quota/topup",
+        "sample": "{ \"added\": 10000, \"remaining\": 10412 }"
+      }
+    },
+    {
+      "id": "stem-ai",
+      "name": "Módulo IA Stem Extraction",
+      "tier": "Módulo IA",
+      "categoryId": "cat-modules",
+      "price": 9990,
+      "period": "mes",
+      "requests": 2000,
+      "stock": 25,
+      "description": "Separación de stems (voz, batería, bajo, otros) y análisis de audio con IA.",
+      "features": [
+        "Separación en 4 stems",
+        "Análisis de BPM y tonalidad",
+        "Procesamiento asíncrono",
+        "Webhooks de finalización"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "path": "/v1/audio/stems",
+        "sample": "{ \"jobId\": \"stm_81f2\", \"status\": \"processing\", \"stems\": [\"vocals\",\"drums\",\"bass\",\"other\"] }"
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-subs",
+      "name": "Suscripciones Mensuales",
+      "description": "Planes recurrentes de acceso a la API."
+    },
+    {
+      "id": "cat-addons",
+      "name": "Add-ons de Consumo",
+      "description": "Bolsas de recarga de llamadas."
+    },
+    {
+      "id": "cat-modules",
+      "name": "Módulos Avanzados",
+      "description": "Endpoints especializados con IA."
+    }
+  ]
+}

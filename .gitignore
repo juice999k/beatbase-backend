@@ -1,0 +1,9 @@
+target/
+.env
+.idea/
+*.log
+.env.*
+!.env.example
+.runtime/
+*.pem
+*.key
